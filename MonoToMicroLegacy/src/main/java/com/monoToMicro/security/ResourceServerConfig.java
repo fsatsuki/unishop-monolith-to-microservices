@@ -18,21 +18,23 @@
 
 package com.monoToMicro.security;
 
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.oauth2.config.annotation.web.configuration.EnableResourceServer;
-import org.springframework.security.oauth2.config.annotation.web.configuration.ResourceServerConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.web.SecurityFilterChain;
  
 @Configuration
-@EnableResourceServer
-public class ResourceServerConfig extends ResourceServerConfigurerAdapter {
+@EnableWebSecurity
+public class ResourceServerConfig {
  
-	@Override
-	public void configure(HttpSecurity http) throws Exception {
-		http.
-		requestMatchers()		
-		.and().authorizeRequests().anyRequest().permitAll()
-		.and().cors();
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+		.authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll())
+		.cors(cors -> cors.configure(http))
+		.csrf(csrf -> csrf.disable());
+		return http.build();
 	}
 }
